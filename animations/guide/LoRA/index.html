@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoRA 论文解读与官方复现图解 — arXiv:2106.09685 × microsoft/LoRA</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- 首屏无闪烁主题初始化（兼容 file:// 离线打开） -->
+  <script>
+    (function () {
+      try {
+        var m = window.location.search.match(/[?&]theme=(neon|whiteboard)(?:&|$)/);
+        var saved = m ? m[1] : localStorage.getItem('paper-guide-theme');
+        if (saved === 'neon' || saved === 'whiteboard') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- MathJax 3 配置：渲染行内 $...$ 与块级 $$...$$ LaTeX 公式 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      chtml: {
+        scale: 0.98,
+        matchFontHeight: true
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <!-- 固定吸顶导航栏（随页面滚动始终固定在顶部） -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <span class="brand-badge">Paper Guide</span>
+        <h1><code>LoRA</code> 论文精读与官方复现图解</h1>
+        <span class="dim-summary" title="演示用张量与低秩超参数">B=2 · T=4 · d=k=768 · r=8 · α=16 · scale=2.0</span>
+        <div class="source-links" aria-label="论文与官方复现仓库链接">
+          <a class="source-link source-paper" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer" title="打开论文原文：LoRA: Low-Rank Adaptation of Large Language Models (ICLR 2022)">
+            <span class="src-ico" aria-hidden="true">📄</span>
+            <span>arXiv:2106.09685</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source-link source-repo" href="https://github.com/microsoft/LoRA" target="_blank" rel="noopener noreferrer" title="打开官方复现仓库：microsoft/LoRA">
+            <span class="src-ico" aria-hidden="true">⌥</span>
+            <span>microsoft/LoRA</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- 双主题切换器：Neon（暗色工程流程图） / Whiteboard（亮色白板清晰风格） -->
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="主题风格切换">
+          <button class="theme-opt active" data-theme-target="neon" title="暗色工程流程图主题 (T)">
+            <span class="theme-icon" aria-hidden="true">◈</span>
+            <span>Neon</span>
+          </button>
+          <button class="theme-opt" data-theme-target="whiteboard" title="亮色白板主题 (T)">
+            <span class="theme-icon" aria-hidden="true">✎</span>
+            <span>Whiteboard</span>
+          </button>
+        </div>
+
+        <span class="step-counter" id="stepIndexTag">01 / 08</span>
+        <button class="btn btn-ghost" id="btnPrev" title="上一步 (←)">← 上一步</button>
+        <button class="btn btn-primary" id="btnNext" title="下一步 (→)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- 8 步水平导航条 -->
+    <nav class="step-nav" id="stepNav" aria-label="步骤导航"></nav>
+  </header>
+
+  <!-- 主工作区：左「论文原文 + 官方源码」双同步面板，右「简洁张量画布 + 核心公式」 -->
+  <main class="workspace">
+    <!-- 左侧：论文原文解读 + 复现源码同步面板（桌面端同步吸顶） -->
+    <aside class="reference-pane">
+      <!-- 1. 论文原文对照区 -->
+      <section class="paper-section" aria-label="论文原文与解读">
+        <div class="paper-header">
+          <div class="paper-tab">
+            <span class="paper-dot"></span>
+            <span>论文原文</span>
+            <span class="section-badge" id="paperSectionBadge">§1–§2 · Eq.(1)–(2)</span>
+          </div>
+          <div class="paper-header-right">
+            <span class="abstraction-pill L1" id="abstractionPill">L1 宏观动机层</span>
+            <a class="inline-ext-link" id="paperSectionLink" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer" title="在 arXiv 打开论文">PDF ↗</a>
+          </div>
+        </div>
+
+        <div class="paper-body">
+          <blockquote class="paper-quote" id="paperQuote"></blockquote>
+          <div class="paper-note" id="paperNote"></div>
+        </div>
+      </section>
+
+      <!-- 2. 官方复现仓库源码同步区 -->
+      <section class="code-section" aria-label="官方复现代码对照">
+        <div class="code-header">
+          <div class="file-tab">
+            <span class="file-dot"></span>
+            <span id="codeFileTitle">loralib/utils.py</span>
+            <span class="line-range-badge" id="codeLineRange">L13–L48</span>
+          </div>
+          <a class="inline-ext-link" id="repoFileLink" href="https://github.com/microsoft/LoRA/blob/main/loralib/utils.py" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看对应源码行">GitHub ↗</a>
+        </div>
+
+        <div class="code-body" id="codeContainer"></div>
+
+        <div class="code-footer">
+          <div class="code-callout-text" id="codeCalloutText"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 右侧：主画布 + 精简公式解说 -->
+    <section class="viz-pane">
+      <div class="stage-card">
+        <!-- 标题与图例栏 -->
+        <div class="stage-header">
+          <h2 id="stepTitle">全量微调瓶颈与 LoRA 核心思想</h2>
+          <div class="visual-legend" aria-label="图形语义图例">
+            <span class="legend-item">
+              <svg class="legend-svg" width="24" height="16" viewBox="0 0 24 16">
+                <rect class="legend-stack" x="6" y="1" width="14" height="10" rx="2" stroke-width="1"/>
+                <rect class="legend-data" x="2" y="4" width="14" height="10" rx="2" stroke-width="1.5"/>
+              </svg>
+              <span>数据 (矩形 · 厚度=B,T)</span>
+            </span>
+            <span class="legend-item">
+              <svg class="legend-svg" width="24" height="16" viewBox="0 0 24 16">
+                <polygon class="legend-frozen" points="2,2 12,4 22,2 22,14 12,12 2,14" stroke-width="1.4" stroke-dasharray="3 2"/>
+              </svg>
+              <span>冻结 W₀</span>
+            </span>
+            <span class="legend-item">
+              <svg class="legend-svg" width="24" height="16" viewBox="0 0 24 16">
+                <polygon class="legend-lora" points="2,2 22,6 22,10 2,14" stroke-width="1.5"/>
+              </svg>
+              <span>可训练 LoRA (A/B)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 子阶段切换与播放工具栏 -->
+        <div class="stage-toolbar">
+          <div class="substep-tabs" id="substepTabs"></div>
+          <div class="stage-actions">
+            <button class="btn btn-sm btn-outline" id="btnReplay" title="重播过渡 (R)">↻ 重播</button>
+            <button class="btn btn-sm btn-outline" id="btnAutoPlay" title="自动演示">▶ 自动</button>
+          </div>
+        </div>
+
+        <!-- 宽敞的 SVG 动态画布 -->
+        <div class="stage-canvas" id="stageCanvas"></div>
+
+        <!-- 单行清晰的子阶段说明 -->
+        <div class="substep-caption" id="substepCaption"></div>
+      </div>
+
+      <!-- 合并后的简洁公式与要点卡片（一页只保留最核心信息） -->
+      <div class="math-card">
+        <div class="math-content" id="mathContent"></div>
+        <div class="explain-content" id="explainContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-hint">
+    快捷键：<code>←</code> / <code>→</code> 切步骤 · <code>Space</code> 切子阶段 · <code>R</code> 重播 · <code>T</code> 切主题 · <code>1</code>–<code>8</code> 跳转
+    <span class="footer-sep">｜</span>
+    论文：<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">Hu et al., ICLR 2022 (arXiv:2106.09685)</a>
+    · 仓库：<a href="https://github.com/microsoft/LoRA" target="_blank" rel="noopener noreferrer">github.com/microsoft/LoRA</a>
+  </footer>
+
+  <script src="steps_data.js"></script>
+  <script src="visuals.js"></script>
+</body>
+</html>
