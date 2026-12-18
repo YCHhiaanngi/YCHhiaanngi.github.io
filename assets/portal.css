@@ -503,8 +503,10 @@ body.is-opening-active .portal-main {
 
 .about-avatar-shell {
   position: relative;
-  width: clamp(180px, 19vw, 232px);
-  aspect-ratio: 1 / 1;
+  /* 238px = 224px inner (exact 16 * 14px) + 2px border + 12px padding */
+  width: 238px;
+  height: 238px;
+  flex-shrink: 0;
   border-radius: 50%;
   padding: 6px;
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(167, 139, 250, 0.25), rgba(253, 230, 138, 0.35));
@@ -518,8 +520,8 @@ body.is-opening-active .portal-main {
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(circle at 35% 30%, #16264d 0%, #091126 65%, #050916 100%);
-  border: 1px solid rgba(148, 197, 255, 0.18);
+  background: radial-gradient(circle at 38% 32%, #233b6e 0%, #101d3b 68%, #081024 100%);
+  border: 1px solid rgba(148, 197, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -530,6 +532,9 @@ body.is-opening-active .portal-main {
   height: 100%;
   object-fit: cover;
   display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 .avatar-placeholder {
@@ -730,6 +735,12 @@ body.is-opening-active .portal-main {
 
   .about-identity {
     gap: 18px;
+  }
+
+  .about-avatar-shell {
+    /* 206px = 192px inner (exact 16 * 12px) + 2px border + 12px padding */
+    width: 206px;
+    height: 206px;
   }
 
   .about-affiliation {

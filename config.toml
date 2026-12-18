@@ -59,7 +59,7 @@ href = "./animations/code-review/nanoGPT-modern/index.html"
 
 [about]
 title = "关于我"
-avatar = "./assets/avatar.png"
+avatar = "./assets/avatar.png?v=2"
 affiliation_primary = "南方科技大学 · 本科生"
 affiliation_secondary = "计算机科学与工程系"
 # profile 暂时留空；后续补充时可直接填写段落数组，例如：
