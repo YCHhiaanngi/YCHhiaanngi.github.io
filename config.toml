@@ -1,0 +1,81 @@
+# ==============================================================================
+# YCHhiaanngi 个人站点门户配置
+# 修改此文件后刷新页面即可生效，无需构建步骤。
+# ==============================================================================
+
+[site]
+title = "YCHhiaanngi 个人站点"
+brand = "YCHhiaanngi"
+
+[home]
+title = "主页"
+subtitle = "编辑推荐"
+
+[home.more]
+label = "查看更多"
+href = "" # 可填写归档页路径（如 "./blogs/index.html"）或外部链接，留空则暂不跳转
+
+# ==============================================================================
+# 编辑推荐（建议配置 2 ~ 4 项，桌面端会自动均匀分配水平空间）
+# 字段说明：
+#   title       : 卡片标题（必填）
+#   href        : 跳转链接（必填，支持相对路径或 https:// 外部链接）
+#   tag         : 顶部标签（选填，如 "Paper Guide" / "Code Review" / "Essay"）
+#   accent      : 强调配色（选填：cyan | violet | gold | emerald，默认 cyan）
+#   description : 简介说明（选填）
+#   meta        : 底部左侧元信息（选填）
+#   action      : 底部右侧动作文案（选填，默认 "查看详情"）
+#   cover       : 可选封面图路径（选填，如 "./assets/cover-lora.png"）
+#   external    : 是否新标签页打开（选填，https:// 链接默认 true）
+# ==============================================================================
+
+[[picks]]
+title = "LoRA 论文精读与官方复现图解"
+tag = "Paper Guide"
+accent = "cyan"
+description = "结合 arXiv:2106.09685 原文与 microsoft/LoRA 官方源码，以 8 步双同步面板拆解低秩适配的张量维度与零延迟合并原理。"
+meta = "arXiv:2106.09685 · 8 Steps"
+action = "进入图解"
+href = "./animations/guide/LoRA/index.html"
+
+[[picks]]
+title = "现代 LLM 张量形状与数据流图解"
+tag = "Code Review"
+accent = "violet"
+description = "逐行对照 nanoGPT-modern 核心 model.py，可视化 RoPE、GQA、SwiGLU 与残差流在每一步的张量演化。"
+meta = "model.py · 10 Steps"
+action = "进入图解"
+href = "./animations/code-review/nanoGPT-modern/index.html"
+
+# 如需扩展为 3 或 4 个推荐卡片，按相同格式追加 [[picks]] 即可：
+# [[picks]]
+# title = "你的下一篇精选内容"
+# tag = "Article"
+# accent = "gold"
+# description = "在这里填写简洁的内容介绍。"
+# meta = "2026"
+# action = "开始阅读"
+# href = "./blogs/..."
+
+[about]
+title = "关于我"
+avatar = "./assets/avatar.png"
+affiliation_primary = "南方科技大学 · 本科生"
+affiliation_secondary = "计算机科学与工程系"
+# profile 暂时留空；后续补充时可直接填写段落数组，例如：
+profile = [
+  "一个喜欢一拍脑子就决定的愣头青，热衷于探索前沿技术与开源项目。",
+  "兴趣方向: 机器学习、自然语言处理、开源软件开发。",
+]
+
+[about.resume]
+label = "完整简历"
+href = "" # 简历文件路径或链接（如 "./assets/resume.pdf"），留空则暂不跳转
+
+[friends]
+title = "友情链接"
+
+[[friends.items]]
+title = "GitHub · YCHhiaanngi"
+subtitle = "开源项目与本站源码仓库"
+href = "https://github.com/YCHhiaanngi"

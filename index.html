@@ -6,401 +6,20 @@
   <title>YCHhiaanngi 个人站点</title>
   <meta name="description" content="YCHhiaanngi 个人站点 — 深度学习可视化图解、源码架构剖析与 WebGL 实时数学动画" />
   <link rel="stylesheet" href="./animations/opening/collatz/styles.css" />
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background: #03050d;
-      color: #f1f5f9;
-      font-family: var(--co-sans);
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background: #03050d;
-      color: #f1f5f9;
-      overflow-x: hidden;
-    }
-
-    /* Lock scroll during Shots 1 & 2 of the opening sequence */
-    body.is-opening-active {
-      overflow: hidden;
-      height: 100vh;
-      height: 100dvh;
-    }
-
-    /* Floating Header (appears smoothly after scrolling past the opening hero) */
-    .portal-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px clamp(18px, 4vw, 48px);
-      background: rgba(5, 9, 22, 0.76);
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      opacity: 0;
-      transform: translateY(-100%);
-      pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .portal-header.is-shown {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .portal-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #f8fafc;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      font-size: 15px;
-    }
-
-    .portal-brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #fde68a);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
-    }
-
-    .portal-header-nav {
-      display: flex;
-      align-items: center;
-      gap: clamp(12px, 2.4vw, 28px);
-    }
-
-    .portal-header-nav a,
-    .portal-header-replay {
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 14px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-      padding: 6px 10px;
-      border-radius: 8px;
-      transition: color 0.2s ease, background 0.2s ease;
-    }
-
-    .portal-header-nav a:hover,
-    .portal-header-replay:hover {
-      color: #ffffff;
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .portal-header-replay {
-      font-size: 12.5px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      padding: 5px 12px;
-      border-radius: 999px;
-      color: #bae6fd;
-    }
-
-    /* Fullscreen Collatz Opening Hero Mount */
-    #opening-hero {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-    }
-
-    /* Portal Body Sections (below opening hero) */
-    .portal-main {
-      position: relative;
-      z-index: 5;
-      background:
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(16, 40, 88, 0.28), transparent 70%),
-        linear-gradient(180deg, #030612 0%, #050918 55%, #03050d 100%);
-      border-top: 1px solid rgba(148, 197, 255, 0.12);
-    }
-
-    body.is-opening-active .portal-main {
-      visibility: hidden;
-    }
-
-    .portal-section {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: clamp(68px, 9vw, 108px) clamp(20px, 4vw, 40px);
-    }
-
-    .portal-section + .portal-section {
-      border-top: 1px solid rgba(148, 197, 255, 0.08);
-    }
-
-    .section-eyebrow {
-      font-family: var(--co-mono);
-      font-size: 12px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: #38bdf8;
-      margin-bottom: 10px;
-    }
-
-    .section-title {
-      margin: 0 0 12px;
-      font-size: clamp(24px, 3.2vw, 34px);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #f8fafc;
-    }
-
-    .section-desc {
-      margin: 0 0 36px;
-      max-width: 640px;
-      color: #94a3b8;
-      line-height: 1.75;
-      font-size: 15.5px;
-    }
-
-    /* Showcase Cards Grid */
-    .works-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
-    }
-
-    .work-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 26px 24px;
-      border-radius: 18px;
-      text-decoration: none;
-      color: inherit;
-      background: linear-gradient(155deg, rgba(13, 22, 46, 0.72), rgba(7, 12, 28, 0.86));
-      border: 1px solid rgba(148, 197, 255, 0.16);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
-      transition:
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.28s ease,
-        box-shadow 0.28s ease;
-    }
-
-    .work-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.48),
-        0 0 28px rgba(56, 189, 248, 0.14);
-    }
-
-    .work-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-family: var(--co-mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-    }
-
-    .work-tag.gold {
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.12);
-      border-color: rgba(251, 191, 36, 0.26);
-    }
-
-    .work-tag.violet {
-      color: #c4b5fd;
-      background: rgba(167, 139, 250, 0.12);
-      border-color: rgba(167, 139, 250, 0.26);
-    }
-
-    .work-card h3 {
-      margin: 14px 0 8px;
-      font-size: 19px;
-      font-weight: 600;
-      color: #f8fafc;
-      line-height: 1.4;
-    }
-
-    .work-card p {
-      margin: 0;
-      color: #94a3b8;
-      font-size: 14.5px;
-      line-height: 1.7;
-    }
-
-    .work-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid rgba(148, 197, 255, 0.1);
-      font-family: var(--co-mono);
-      font-size: 12px;
-      color: #64748b;
-    }
-
-    .work-arrow {
-      color: #38bdf8;
-      transition: transform 0.22s ease;
-    }
-
-    .work-card:hover .work-arrow {
-      transform: translateX(4px);
-    }
-
-    /* About Panel */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 24px;
-      align-items: stretch;
-    }
-
-    .glass-panel {
-      padding: 28px;
-      border-radius: 18px;
-      background: linear-gradient(155deg, rgba(13, 22, 46, 0.62), rgba(7, 12, 28, 0.8));
-      border: 1px solid rgba(148, 197, 255, 0.15);
-    }
-
-    .glass-panel p {
-      margin: 0 0 14px;
-      color: #cbd5e1;
-      line-height: 1.85;
-      font-size: 15px;
-    }
-
-    .glass-panel p:last-child {
-      margin-bottom: 0;
-    }
-
-    .diag-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .diag-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.1);
-      font-size: 14px;
-    }
-
-    .diag-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .diag-label {
-      color: #94a3b8;
-    }
-
-    .diag-value {
-      font-family: var(--co-mono);
-      font-size: 13px;
-      color: #bae6fd;
-    }
-
-    /* Friends Links Grid */
-    .friends-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-    }
-
-    .friend-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 20px 22px;
-      border-radius: 16px;
-      text-decoration: none;
-      color: #f1f5f9;
-      background: rgba(11, 19, 40, 0.65);
-      border: 1px solid rgba(148, 197, 255, 0.15);
-      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease;
-    }
-
-    .friend-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(125, 211, 252, 0.48);
-      background: rgba(17, 30, 62, 0.78);
-    }
-
-    .friend-title {
-      font-weight: 600;
-      font-size: 15.5px;
-      margin-bottom: 4px;
-    }
-
-    .friend-sub {
-      font-size: 13px;
-      color: #94a3b8;
-    }
-
-    .friend-ext {
-      font-family: var(--co-mono);
-      color: #38bdf8;
-      font-size: 15px;
-    }
-
-    .portal-footer {
-      text-align: center;
-      padding: 36px 20px 48px;
-      color: #64748b;
-      font-family: var(--co-mono);
-      font-size: 12.5px;
-      border-top: 1px solid rgba(148, 197, 255, 0.08);
-    }
-
-    @media (max-width: 768px) {
-      .about-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .portal-header-replay {
-        display: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./assets/portal.css" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
 </head>
 <body class="is-opening-active">
   <!-- Sticky Portal Header (visible once scrolled past the opening stage) -->
   <header class="portal-header" id="portalHeader">
     <a class="portal-brand" href="#opening-hero">
       <span class="portal-brand-dot" aria-hidden="true"></span>
-      <span>YCHhiaanngi</span>
+      <span id="portalBrandText">YCHhiaanngi</span>
     </a>
     <nav class="portal-header-nav" aria-label="快捷导航">
-      <a href="#home">主页</a>
-      <a href="#about">关于</a>
-      <a href="#friends">友情链接</a>
+      <a href="#home" data-section="home">主页</a>
+      <a href="#about" data-section="about">关于我</a>
+      <a href="#friends" data-section="friends">友情链接</a>
       <button type="button" class="portal-header-replay" id="headerReplayBtn">↺ 重播开场</button>
     </nav>
   </header>
@@ -410,146 +29,119 @@
 
   <!-- Portal Content Below the Fold -->
   <main class="portal-main">
-    <section class="portal-section" id="home">
-      <div class="section-eyebrow">01 · HOME / INTERACTIVE GALLERY</div>
-      <h2 class="section-title">主页 · 交互可视化与技术图解</h2>
-      <p class="section-desc">
-        探索大语言模型底层架构、前沿论文机制与实时数学动画——把抽象公式与代码数据流转化为可交互的视觉叙事。
-      </p>
-
-      <div class="works-grid">
-        <a class="work-card" href="./animations/guide/LoRA/index.html">
-          <div>
-            <span class="work-tag">Paper Guide</span>
-            <h3>LoRA 论文精读与官方复现图解</h3>
-            <p>
-              结合 arXiv:2106.09685 原文与 microsoft/LoRA 官方源码，以 8 步双同步面板拆解低秩适配的张量维度与零延迟合并原理。
-            </p>
+    <!-- #home: 主页 / 编辑推荐 (2~4 项，由 config.toml 配置) + 查看更多 -->
+    <section class="portal-section portal-section--viewport" id="home" aria-labelledby="homeTitle">
+      <div class="section-frame">
+        <header class="section-header">
+          <div class="section-header-left">
+            <span class="section-header-accent" aria-hidden="true"></span>
+            <h2 class="section-title" id="homeTitle">主页</h2>
           </div>
-          <div class="work-meta">
-            <span>arXiv:2106.09685 · 8 Steps</span>
-            <span class="work-arrow">进入图解 →</span>
-          </div>
-        </a>
+          <span class="section-header-tag" id="homeSubtitle">编辑推荐</span>
+        </header>
 
-        <a class="work-card" href="./animations/code-review/nanoGPT-modern/index.html">
-          <div>
-            <span class="work-tag violet">Code Review</span>
-            <h3>现代 LLM 张量形状与数据流图解</h3>
-            <p>
-              逐行对照 nanoGPT-modern 核心 <code>model.py</code>，可视化 RoPE、GQA、SwiGLU 与残差流在每一步的张量演化。
-            </p>
-          </div>
-          <div class="work-meta">
-            <span>model.py · 10 Steps</span>
-            <span class="work-arrow">进入图解 →</span>
-          </div>
-        </a>
+        <div class="section-body">
+          <div class="picks-grid" id="picksGrid" aria-label="编辑推荐"></div>
 
-        <a class="work-card" href="./animations/opening/collatz/index.html">
-          <div>
-            <span class="work-tag gold">WebGL · Three.js</span>
-            <h3>Collatz 猜想螺旋吸附网络（独立版）</h3>
-            <p>
-              实时渲染 16,000 个正整数在乌拉姆螺旋上的逆向 3n+1 吸附过程，以节点与曲线亮度动态编码子树重量，由秩序涌现混沌。
-            </p>
+          <div class="corner-action-row">
+            <a class="corner-action-btn" id="homeMoreBtn" href="#">
+              <span class="corner-action-label">查看更多</span>
+              <span class="corner-action-arrow" aria-hidden="true">→</span>
+            </a>
           </div>
-          <div class="work-meta">
-            <span>3n + 1 · Real-time WebGL</span>
-            <span class="work-arrow">独立观看 →</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section class="portal-section" id="about">
-      <div class="section-eyebrow">02 · ABOUT</div>
-      <h2 class="section-title">关于本站</h2>
-      <p class="section-desc">
-        用工程直觉与视觉艺术理解复杂系统：从一个简单的 <code>while (n !== 1)</code> 循环，到数以亿计参数的神经网络。
-      </p>
-
-      <div class="about-grid">
-        <div class="glass-panel">
-          <p>
-            欢迎来到 <strong>YCHhiaanngi 个人站点</strong>。这里长期收录围绕深度学习系统、论文复现源码以及数学可视化创作的静态交互式页面。
-          </p>
-          <p>
-            本门户开场动画基于原生 WebGL 与 Three.js 实时着色器构建：全场景仅使用少量合并缓冲区与零后处理帧缓冲，严格控制内存与显存占用；并在定格虚化后立即停止渲染循环以降低能耗，低性能设备自动平滑降级至预存高清渲染图。
-          </p>
-        </div>
-
-        <div class="glass-panel" aria-label="当前渲染诊断信息">
-          <ul class="diag-list">
-            <li class="diag-item">
-              <span class="diag-label">开场渲染模式</span>
-              <span class="diag-value" id="diagMode">检测中...</span>
-            </li>
-            <li class="diag-item">
-              <span class="diag-label">逻辑处理器核心</span>
-              <span class="diag-value" id="diagCores">—</span>
-            </li>
-            <li class="diag-item">
-              <span class="diag-label">设备内存上报</span>
-              <span class="diag-value" id="diagMemory">—</span>
-            </li>
-            <li class="diag-item">
-              <span class="diag-label">Collatz 螺旋规模</span>
-              <span class="diag-value">16,000 点 · 6,678 吸附节点</span>
-            </li>
-          </ul>
         </div>
       </div>
     </section>
 
-    <section class="portal-section" id="friends">
-      <div class="section-eyebrow">03 · FRIENDS & LINKS</div>
-      <h2 class="section-title">友情链接</h2>
-      <p class="section-desc">
-        代码仓库、技术社区与正在探索的开源生态。
-      </p>
-
-      <div class="friends-grid">
-        <a class="friend-card" href="https://github.com/YCHhiaanngi" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="friend-title">GitHub · YCHhiaanngi</div>
-            <div class="friend-sub">开源项目与本站源码仓库</div>
+    <!-- #about: 关于我 / 头像 + SUSTech Undergraduate CSE + Profile (留空) + 完整简历 -->
+    <section class="portal-section portal-section--viewport" id="about" aria-labelledby="aboutTitle">
+      <div class="section-frame">
+        <header class="section-header">
+          <div class="section-header-left">
+            <span class="section-header-accent" aria-hidden="true"></span>
+            <h2 class="section-title" id="aboutTitle">关于我</h2>
           </div>
-          <span class="friend-ext" aria-hidden="true">↗</span>
-        </a>
+          <span class="section-header-tag">ABOUT ME</span>
+        </header>
 
-        <a class="friend-card" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="friend-title">Three.js</div>
-            <div class="friend-sub">WebGL 实时三维图形引擎</div>
-          </div>
-          <span class="friend-ext" aria-hidden="true">↗</span>
-        </a>
+        <div class="section-body">
+          <div class="about-layout">
+            <aside class="about-identity" aria-label="个人标识">
+              <div class="about-avatar-shell">
+                <div class="about-avatar-inner" id="aboutAvatar"></div>
+              </div>
 
-        <a class="friend-card" href="https://arxiv.org/" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="friend-title">arXiv</div>
-            <div class="friend-sub">前沿数学与机器学习论文预印本</div>
+              <div class="about-affiliation">
+                <div class="about-aff-primary" id="aboutAffPrimary">SUSTech · Undergraduate</div>
+                <div class="about-aff-secondary" id="aboutAffSecondary">CSE.</div>
+              </div>
+            </aside>
+
+            <div class="about-profile-box" aria-label="个人简介">
+              <div class="about-profile-content" id="aboutProfileContent"></div>
+
+              <div class="corner-action-row">
+                <a class="corner-action-btn" id="aboutResumeBtn" href="#">
+                  <span class="corner-action-label">完整简历</span>
+                  <span class="corner-action-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <span class="friend-ext" aria-hidden="true">↗</span>
-        </a>
+        </div>
       </div>
     </section>
 
-    <footer class="portal-footer">
-      YCHhiaanngi 个人站点 · Built with WebGL, Three.js &amp; Curiosity
+    <!-- #friends: 友情链接 -->
+    <section class="portal-section" id="friends" aria-labelledby="friendsTitle">
+      <div class="section-frame">
+        <header class="section-header">
+          <div class="section-header-left">
+            <span class="section-header-accent" aria-hidden="true"></span>
+            <h2 class="section-title" id="friendsTitle">友情链接</h2>
+          </div>
+          <span class="section-header-tag">LINKS</span>
+        </header>
+
+        <div class="section-body">
+          <div class="friends-grid" id="friendsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="portal-footer" id="portalFooter">
+      YCHhiaanngi 个人站点
     </footer>
   </main>
 
   <script type="module">
     import { CollatzOpening } from './animations/opening/collatz/collatz-engine.js';
+    import {
+      DEFAULT_PORTAL_CONFIG,
+      loadPortalConfig,
+      renderPortalFromConfig,
+    } from './assets/portal-config.js';
 
     const heroMount = document.getElementById('opening-hero');
     const portalHeader = document.getElementById('portalHeader');
     const headerReplayBtn = document.getElementById('headerReplayBtn');
-    const diagModeEl = document.getElementById('diagMode');
-    const diagCoresEl = document.getElementById('diagCores');
-    const diagMemoryEl = document.getElementById('diagMemory');
+    const navLinks = Array.from(document.querySelectorAll('.portal-header-nav a[data-section]'));
+
+    // Render immediately with embedded defaults to prevent layout flash, then hydrate from config.toml
+    renderPortalFromConfig(DEFAULT_PORTAL_CONFIG);
+
+    loadPortalConfig('./config.toml').then((config) => {
+      if (config.site?.title) {
+        document.title = config.site.title;
+        const footerEl = document.getElementById('portalFooter');
+        if (footerEl) footerEl.textContent = config.site.title;
+      }
+      if (config.site?.brand) {
+        const brandEl = document.getElementById('portalBrandText');
+        if (brandEl) brandEl.textContent = config.site.brand;
+      }
+      renderPortalFromConfig(config);
+    });
 
     // If returning directly to a section hash (#home / #about / #friends) or ?skip=1, skip opening smoothly
     const initialHash = window.location.hash.replace(/^#/, '');
@@ -570,20 +162,13 @@
       fallbackImageUrl: './animations/opening/collatz/fallback-bg.jpg',
       links: [
         { label: '主页', href: '#home', sectionId: 'home' },
-        { label: '关于', href: '#about', sectionId: 'about' },
+        { label: '关于我', href: '#about', sectionId: 'about' },
         { label: '友情链接', href: '#friends', sectionId: 'friends' },
       ],
       showScrollCue: true,
       skipToShot3: shouldSkipInitially,
       onEnterShot3(info) {
         document.body.classList.remove('is-opening-active');
-
-        const diag = opening.diagnostics || {};
-        diagModeEl.textContent = info.lowPerf
-          ? `低性能静态降级 (${info.reason || 'fallback'})`
-          : 'WebGL + Three.js 实时渲染';
-        diagCoresEl.textContent = diag.cores !== null && diag.cores !== undefined ? `${diag.cores} 核` : '浏览器未上报';
-        diagMemoryEl.textContent = diag.memory !== null && diag.memory !== undefined ? `${diag.memory} GB` : '浏览器未上报';
 
         if (info.lowPerf) {
           headerReplayBtn.hidden = true;
@@ -607,16 +192,33 @@
       opening.replay();
     });
 
-    // Show floating header once scrolled past 65% of the opening hero
-    const updateHeaderVisibility = () => {
+    // Show floating header once scrolled past 65% of the opening hero & highlight active section
+    const sections = ['home', 'about', 'friends']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const updateHeaderState = () => {
       if (document.body.classList.contains('is-opening-active')) {
         portalHeader.classList.remove('is-shown');
         return;
       }
       const threshold = window.innerHeight * 0.65;
       portalHeader.classList.toggle('is-shown', window.scrollY > threshold);
+
+      let activeId = '';
+      const probeY = window.scrollY + window.innerHeight * 0.35;
+      for (const sec of sections) {
+        if (sec.offsetTop <= probeY) {
+          activeId = sec.id;
+        }
+      }
+      for (const link of navLinks) {
+        link.classList.toggle('is-active', link.dataset.section === activeId);
+      }
     };
-    window.addEventListener('scroll', updateHeaderVisibility, { passive: true });
+
+    window.addEventListener('scroll', updateHeaderState, { passive: true });
+    window.addEventListener('resize', updateHeaderState, { passive: true });
 
     opening.start();
 

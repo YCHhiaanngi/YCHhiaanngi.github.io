@@ -477,7 +477,7 @@ function buildStageDOM(container, config) {
       <!-- Shot 3: Blurred Backdrop Hero Title & Links -->
       <div class="co-shot3" role="region" aria-label="站点入口">
         <div class="co-hero-inner">
-          <div class="co-hero-eyebrow">3n + 1 · ORDER EMERGING FROM CHAOS</div>
+          <div class="co-hero-eyebrow">ORDER EMERGING FROM CHAOS</div>
           <h1 class="co-hero-title">${config.title}</h1>
           <nav class="co-hero-nav" aria-label="主导航">
             ${linksHtml}
